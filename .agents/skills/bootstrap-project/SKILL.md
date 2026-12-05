@@ -68,7 +68,7 @@ Read the stack file. Show the user:
 - the parent folder, and whether it will be created or reused
 - the generate command(s) from the stack file's Source section, filled with the answers
 - the stack's baseline goals and goals, one line each
-- the database name from the stack file's Database section, and the Postgres host, port and user from setup.json
+- the database name from the stack file's Database section, and the Postgres host, port and user from setup.json; or, when that section says the stack has no database server, that step 7 is skipped
 - the exact `gh repo create <owner>/<slug> --<visibility>` command, and that the generated code, with the baseline goals met, is pushed to `main` once its CI checks pass locally
 - that the goals land on branch `bootstrap/<stack id>`, one commit per goal, with a PR into `main` that the user merges
 - that every skill directory in `templates/skills/` is copied into the repo and committed on `bootstrap/<stack id>` before that push
@@ -102,6 +102,7 @@ If any of this fails: report `bootstrap-project: failed github: <reason>`. The l
 
 ## 7 Create the database
 This comes before the goals, because the app cannot start without its database and the goal checks start the app.
+If the stack file's Database section says the stack has no database server, skip this step without asking, ignore `db=`, and do not add `db-skipped`.
 Ask `Create database "<name>" on <host>:<port> as <user>? (y/n)`, unless `db=` was given.
 - **Yes:** follow the stack file's Database section. If the database already exists, ask whether to reuse it or stop. With given answers, reuse it only if it is empty, otherwise fail. Migrations run later, as part of the goals.
 - **No:** skip it and show the commands to create it later. Goals that need the running app are then reported as not verified, and the report line gets `db-skipped`.
